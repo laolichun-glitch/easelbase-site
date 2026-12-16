@@ -196,16 +196,16 @@ footer a{color:var(--brown)}
   <div class="card email-grid">
     <div>
       <h2>Want the pricing checklist by email?</h2>
-      <p>Join the list for a short, practical checklist: the 6 costs most home bakers forget, how to set a margin that actually pays you, and a heads-up when the full system launches at its founding price. No spam, unsubscribe anytime.</p>
+      <p>Join the list for a short, practical checklist: the 6 costs most home bakers forget, how to set a margin that actually pays you. No spam, unsubscribe anytime.</p>
     </div>
     <div>
-      <!-- TODO: 接入邮件服务 — replace action="#" with your email provider form endpoint (e.g. MailerLite / ConvertKit / Buttondown embed) and remove the placeholder handler in the script below. -->
-      <form class="email-form" id="emailForm" action="#" method="post">
-        <input type="email" name="email" id="emailInput" placeholder="you@example.com" required aria-label="Email address">
-        <button type="submit" class="btn">Send me the checklist</button>
-      </form>
+      <script async data-uid="552d809129" src="https://easelbase.kit.com/552d809129/index.js"></script>
+      
+        
+        
+      
       <p class="small" style="margin-top:10px">We’ll only use your email for the checklist and occasional pricing tips. See our <a href="../privacy.html">Privacy Policy</a>.</p>
-      <div class="form-msg" id="formMsg" role="status"></div>
+      
     </div>
   </div>
 </section>
@@ -372,14 +372,13 @@ footer a{color:var(--brown)}
   marginEl.addEventListener('input', calculate);
   calculate();
 
-  // Email form: placeholder only — no email service is connected yet.
-  // TODO: 接入邮件服务后删除此占位处理，改用服务商表单 action / 嵌入代码。
-  document.getElementById('emailForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var msg = document.getElementById('formMsg');
-    msg.textContent = 'Thanks for your interest! The email list isn’t connected yet, so nothing was sent or saved. Please check back soon — or bookmark this page and use the calculator in the meantime.';
-    msg.classList.add('show');
-  });
+  
+  
+  
+    
+    
+    
+    
 
   // Buy button: placeholder until the Creem checkout link exists.
   // TODO: Creem 链接接入点 — 接入后删除此占位处理。
