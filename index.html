@@ -99,8 +99,8 @@ footer a{color:var(--brown)}
   <p>The Home Bakery Pricing &amp; Profit System is a ready-made spreadsheet that costs every recipe properly — ingredients, your time, packaging, utilities, waste and fees — then shows you three clear price options for every product on your menu.</p>
   <p class="price-hero"><span class="was">$17</span> &nbsp;<span class="now">$12.99</span> founding price · one-time payment</p>
   <p style="margin-top:18px">
-    <!-- TODO: Creem 链接接入点 — replace href="#" with the Creem checkout link for the full system. -->
-    <a class="btn" href="#" data-buy>Get the full system — $12.99</a>
+    <!-- TODO: Creem 链接接入点 — replace href="https://www.creem.io/product/prod_7F7ZFGzsiMZoE5JGDcEFEs" with the Creem checkout link for the full system. -->
+    <a class="btn" href="https://www.creem.io/product/prod_7F7ZFGzsiMZoE5JGDcEFEs" data-buy>Get the full system — $12.99</a>
   </p>
   <p class="small" style="margin-top:12px" data-buy-note>Excel file (imports into Google Sheets) · No macros · Digital download</p>
   <p style="margin-top:16px"><a href="free-calculator/">Or start with the free ingredient calculator →</a></p>
@@ -238,8 +238,8 @@ footer a{color:var(--brown)}
     <p><span style="text-decoration:line-through;color:var(--muted)">$17</span> · one-time payment · yours to keep</p>
     <p style="margin:14px 0">The founding price is for early buyers while the system is new. When it ends, the price goes to $17 — the product is the same either way.</p>
     <p>
-      <!-- TODO: Creem 链接接入点 — replace href="#" with the Creem checkout link for the full system. -->
-      <a class="btn" href="#" data-buy>Get the full system — $12.99</a>
+      <!-- TODO: Creem 链接接入点 — replace href="https://www.creem.io/product/prod_7F7ZFGzsiMZoE5JGDcEFEs" with the Creem checkout link for the full system. -->
+      <a class="btn" href="https://www.creem.io/product/prod_7F7ZFGzsiMZoE5JGDcEFEs" data-buy>Get the full system — $12.99</a>
     </p>
     <p class="small" style="margin-top:12px" data-buy-note>Checkout via Creem · Digital download · 14-day refund policy</p>
     <div class="trust sans">
@@ -277,7 +277,7 @@ footer a{color:var(--brown)}
   "use strict";
   document.querySelectorAll('[data-buy]').forEach(function(btn){
     btn.addEventListener('click', function(e){
-      e.preventDefault();
+      /* Creem checkout link is live */
       document.querySelectorAll('[data-buy-note]').forEach(function(n){
         n.textContent = 'Checkout isn’t open yet — the founding-price launch is coming soon. Try the free calculator in the meantime, and check back shortly.';
       });
