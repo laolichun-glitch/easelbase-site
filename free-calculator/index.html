@@ -236,10 +236,10 @@ footer a{color:var(--brown)}
     <div class="price-line">
       <p><span class="was">$17</span> &nbsp;<span class="now">$12.99</span> <span class="small">founding price · one-time payment · yours to keep</span></p>
       <p style="margin-top:16px">
-        <!-- TODO: Creem 链接接入点 — replace href="#" with the Creem checkout link for the full system. -->
-        <a class="btn" href="#" id="buyBtn">Get the full system — $12.99</a>
+        <!-- TODO: Creem 链接接入点 — replace href="https://www.creem.io/product/prod_7F7ZFGzsiMZoE5JGDcEFEs" with the Creem checkout link for the full system. -->
+        <a class="btn" href="https://www.creem.io/product/prod_7F7ZFGzsiMZoE5JGDcEFEs" id="buyBtn">Get the full system — $12.99</a>
       </p>
-      <p class="small" style="margin-top:10px" id="buyNote">Checkout opens soon. Join the email list above and we’ll let you know the moment it’s live.</p>
+      <p class="small" style="margin-top:10px" id="buyNote">Secure checkout via Creem · Instant download after payment.</p>
     </div>
   </div>
 </section>
@@ -383,12 +383,7 @@ footer a{color:var(--brown)}
 
   // Buy button: placeholder until the Creem checkout link exists.
   // TODO: Creem 链接接入点 — 接入后删除此占位处理。
-  document.getElementById('buyBtn').addEventListener('click', function(e){
-    e.preventDefault();
-    document.getElementById('buyNote').textContent =
-      'Checkout isn’t open yet — the full system launches soon at the $12.99 founding price. Join the email list above and we’ll tell you as soon as it’s live.';
-    document.getElementById('email').scrollIntoView({behavior:'smooth'});
-  });
+  /* Buy button links directly to Creem checkout. */
 })();
 </script>
 </body>
