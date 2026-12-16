@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Recipe Cost Calculator for Home Bakers — Home Bakery Pricing &amp; Profit System</title>
+<meta name="description" content="Free single-recipe ingredient cost calculator for home bakers and cottage food sellers. See what your ingredients really cost — and what ingredient-only pricing leaves out.">
+<style>
+:root{
+  --cream:#fff8f0; --paper:#fffdf9; --ink:#3b2a20; --muted:#7a6558;
+  --brown:#5c3d2e; --terra:#c2703e; --terra-dark:#a85a2e; --gold:#e9b44c;
+  --sage:#7d8c6f; --line:#eeddc9; --soft:#fdf0dd; --warn-bg:#fff3e0; --warn-line:#e8b26a;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--ink);line-height:1.6}
+.sans,button,input,select,table,.btn,.tag,.small{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:1.05rem;font-weight:bold;color:var(--brown)}
+.logo span{color:var(--terra)}
+nav a{color:var(--brown);text-decoration:none;font-size:.92rem;margin-left:18px}
+nav a:hover{text-decoration:underline}
+.hero{text-align:center;padding:44px 0 30px}
+.tag{display:inline-block;background:var(--soft);border:1px solid var(--line);color:var(--terra-dark);
+  font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:5px 14px;border-radius:999px;margin-bottom:18px}
+h1{font-size:2.35rem;line-height:1.2;color:var(--brown);max-width:720px;margin:0 auto 16px}
+.hero p{font-size:1.12rem;color:var(--muted);max-width:640px;margin:0 auto}
+h2{font-size:1.6rem;color:var(--brown);margin-bottom:12px;line-height:1.3}
+h3{font-size:1.12rem;color:var(--brown);margin-bottom:8px}
+section{padding:34px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px;box-shadow:0 2px 14px rgba(92,61,46,.06)}
+.btn{display:inline-block;background:var(--terra);color:#fff;text-decoration:none;font-weight:700;
+  padding:14px 30px;border-radius:999px;border:none;cursor:pointer;font-size:1rem;transition:background .15s}
+.btn:hover{background:var(--terra-dark)}
+.btn.ghost{background:transparent;color:var(--terra-dark);border:2px solid var(--terra)}
+.btn.ghost:hover{background:var(--soft)}
+.small{font-size:.85rem;color:var(--muted)}
+/* Calculator */
+.calc-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+  padding:10px 6px;border-bottom:2px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+input[type=text],input[type=number],input[type=email]{
+  width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;font-size:.95rem;color:var(--ink)}
+input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+td.cost{font-weight:700;color:var(--brown);white-space:nowrap;text-align:right}
+th.cost-h{text-align:right}
+.remove-btn{background:none;border:none;color:#b0552f;font-size:1.15rem;cursor:pointer;padding:4px 8px;line-height:1}
+.remove-btn:hover{color:#8c3d1e}
+.add-btn{margin-top:14px;background:var(--soft);border:1px dashed var(--terra);color:var(--terra-dark);
+  font-weight:600;padding:10px 20px;border-radius:999px;cursor:pointer;font-size:.92rem}
+.add-btn:hover{background:#fbe7cd}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.controls label{display:block;font-size:.85rem;font-weight:600;color:var(--brown);margin-bottom:6px}
+.results{margin-top:24px;background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.result .label{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.result .value{font-size:1.7rem;font-weight:bold;color:var(--brown);line-height:1.25}
+.result.highlight .value{color:var(--terra-dark)}
+.warn{margin-top:22px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--radius);padding:20px 22px}
+.warn strong{color:#8c5a1e}
+.warn ul{margin:8px 0 0 20px}
+.warn li{margin:3px 0}
+/* Compare */
+.compare{overflow-x:auto}
+.compare table th,.compare table td{padding:12px 14px;font-size:.95rem}
+.compare td:first-child{font-weight:600;color:var(--brown)}
+.yes{color:var(--sage);font-weight:bold}
+.no{color:#b0552f;font-weight:bold}
+.price-line{text-align:center;margin-top:22px}
+.price-line .was{text-decoration:line-through;color:var(--muted)}
+.price-line .now{font-size:1.5rem;font-weight:bold;color:var(--terra-dark)}
+/* Email */
+.email-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.email-form{display:flex;gap:10px;flex-wrap:wrap}
+.email-form input{flex:1;min-width:210px;padding:13px 16px;border-radius:999px}
+.form-msg{margin-top:12px;font-size:.92rem;display:none;border-radius:10px;padding:12px 16px}
+.form-msg.show{display:block;background:var(--warn-bg);border:1px solid var(--warn-line);color:#7a4d14}
+/* FAQ */
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:bold;color:var(--brown);font-size:1.02rem}
+details p{margin-top:10px;color:#55433a}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;margin-top:20px;text-align:center}
+footer a{color:var(--brown)}
+@media(max-width:680px){
+  h1{font-size:1.75rem}
+  .card{padding:20px 16px}
+  .controls,.results,.email-grid{grid-template-columns:1fr}
+  .result .value{font-size:1.45rem}
+  /* ingredient table stacks */
+  table.ing thead{display:none}
+  table.ing tr{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}
+  table.ing td{display:block;border:none;padding:5px 0}
+  table.ing td::before{content:attr(data-label);display:block;font-size:.72rem;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--muted);font-weight:600;margin-bottom:3px}
+  table.ing td.cost{text-align:left}
+  .remove-btn{font-size:.9rem;font-family:inherit}
+  .remove-btn::after{content:" Remove ingredient"}
+  nav a{margin-left:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">Home Bakery <span>Pricing &amp; Profit</span> System</div>
+  <nav class="sans">
+    <a href="#calculator">Free calculator</a>
+    <a href="#compare">Full system</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <span class="tag">Free tool · No sign-up to calculate</span>
+  <h1>What does one recipe really cost you in ingredients?</h1>
+  <p>A free single-recipe calculator for home bakers and cottage food sellers. Enter what you use and what you paid for the pack — get your true ingredient cost and an ingredient-based price in seconds.</p>
+</div>
+
+<section id="calculator" style="padding-top:10px">
+  <div class="card">
+    <div class="calc-head">
+      <h2 style="margin:0">Ingredient cost calculator</h2>
+      <span class="small">Pre-filled with a sample cake recipe — edit any number.</span>
+    </div>
+    <p class="small" style="margin-bottom:8px">For each ingredient: how much the recipe uses, how much is in the full pack you bought, and what that pack cost. Use the <strong>same unit</strong> for “amount used” and “pack size” (grams with grams, pieces with pieces, cups with cups).</p>
+
+    <table class="ing" aria-label="Ingredient cost inputs">
+      <thead>
+        <tr>
+          <th style="width:26%">Ingredient</th>
+          <th style="width:17%">Amount used</th>
+          <th style="width:17%">Pack size</th>
+          <th style="width:17%">Pack price ($)</th>
+          <th class="cost-h" style="width:13%">Cost</th>
+          <th style="width:10%"><span class="small">Remove</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <button type="button" class="add-btn" id="addRow">+ Add ingredient</button>
+
+    <div class="controls">
+      <div>
+        <label for="servings">Servings / pieces this recipe makes</label>
+        <input type="number" id="servings" value="12" min="1" step="1">
+      </div>
+      <div>
+        <label for="margin">Target profit margin (%)</label>
+        <input type="number" id="margin" value="65" min="0" max="95" step="1">
+        <p class="small" style="margin-top:6px">Margin = profit as a share of the selling price. 65% means $0.65 of every $1.00 of price is margin <em>before</em> the costs listed below.</p>
+      </div>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="result">
+        <div class="label">Total ingredient cost</div>
+        <div class="value" id="totalCost">$0.00</div>
+      </div>
+      <div class="result highlight">
+        <div class="label">Suggested price (ingredients only)</div>
+        <div class="value" id="suggestedPrice">$0.00</div>
+      </div>
+      <div class="result">
+        <div class="label">Ingredient cost per serving</div>
+        <div class="value" id="costPerServing">$0.00</div>
+      </div>
+      <div class="result">
+        <div class="label">Suggested price per serving</div>
+        <div class="value" id="pricePerServing">$0.00</div>
+      </div>
+    </div>
+
+    <div class="warn">
+      <strong>Important: this free calculator only counts ingredients.</strong>
+      <p style="margin-top:6px">It does <strong>not</strong> include:</p>
+      <ul>
+        <li>Your time (baking, decorating, cleaning, messaging customers)</li>
+        <li>Packaging — boxes, boards, ribbon, labels</li>
+        <li>Utilities &amp; equipment wear (oven, mixer, fridge)</li>
+        <li>Waste and spoilage</li>
+        <li>Platform or payment fees</li>
+      </ul>
+      <p style="margin-top:10px">That gap is exactly where home bakers lose money. In the sample recipe above, ingredients are <strong>$4.42</strong> — but once labor, packaging, utilities and waste are added, the true cost of that same cake is <strong>$21.23</strong>. Pricing from ingredients alone would leave most of your real cost unpaid. The full system below calculates the whole picture.</p>
+    </div>
+  </div>
+</section>
+
+<section id="email">
+  <div class="card email-grid">
+    <div>
+      <h2>Want the pricing checklist by email?</h2>
+      <p>Join the list for a short, practical checklist: the 6 costs most home bakers forget, how to set a margin that actually pays you, and a heads-up when the full system launches at its founding price. No spam, unsubscribe anytime.</p>
+    </div>
+    <div>
+      <!-- TODO: 接入邮件服务 — replace action="#" with your email provider form endpoint (e.g. MailerLite / ConvertKit / Buttondown embed) and remove the placeholder handler in the script below. -->
+      <form class="email-form" id="emailForm" action="#" method="post">
+        <input type="email" name="email" id="emailInput" placeholder="you@example.com" required aria-label="Email address">
+        <button type="submit" class="btn">Send me the checklist</button>
+      </form>
+      <p class="small" style="margin-top:10px">We’ll only use your email for the checklist and occasional pricing tips. See our <a href="../landing/privacy.html">Privacy Policy</a>.</p>
+      <div class="form-msg" id="formMsg" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <h2 style="text-align:center">Free calculator vs. the full system</h2>
+  <p style="text-align:center;color:var(--muted);max-width:620px;margin:0 auto 24px">The free tool answers one question for one recipe. The full <strong>Home Bakery Pricing &amp; Profit System</strong> is the spreadsheet you run your whole menu from.</p>
+  <div class="card compare">
+    <table>
+      <thead>
+        <tr><th></th><th>Free calculator</th><th>Full system</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ingredient cost for one recipe</td><td class="yes">✓ Included</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Reusable ingredient library (enter prices once)</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Labor / your time costed in</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Packaging, utilities &amp; equipment</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Waste / spoilage allowance</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Platform &amp; payment fees</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Three price tiers (e.g. 45% / 65% / 75% margin)</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Multiple products / full menu</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Order log &amp; profit summary</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Unit converter (g / oz / cups…)</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Printable price quote sheet</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Format</td><td>This web page</td><td>Excel file (imports into Google Sheets), no macros</td></tr>
+      </tbody>
+    </table>
+    <div class="price-line">
+      <p><span class="was">$17</span> &nbsp;<span class="now">$12.99</span> <span class="small">founding price · one-time payment · yours to keep</span></p>
+      <p style="margin-top:16px">
+        <!-- TODO: Creem 链接接入点 — replace href="#" with the Creem checkout link for the full system. -->
+        <a class="btn" href="#" id="buyBtn">Get the full system — $12.99</a>
+      </p>
+      <p class="small" style="margin-top:10px" id="buyNote">Checkout opens soon. Join the email list above and we’ll let you know the moment it’s live.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2 style="text-align:center;margin-bottom:24px">Frequently asked questions</h2>
+
+  <details>
+    <summary>Is the free calculator really free?</summary>
+    <p>Yes. You can use it right on this page, as often as you like, without entering an email address. The email signup is optional — it just gets you the pricing checklist and launch updates.</p>
+  </details>
+
+  <details>
+    <summary>Why is my suggested price so low?</summary>
+    <p>Because it’s based on ingredients only. Your time, packaging, utilities, waste and fees aren’t in it yet — and for most home bakers those add up to more than the ingredients. In our sample cake, ingredients are $4.42 but the full cost is $21.23. Use the free number as a floor, not as your menu price.</p>
+  </details>
+
+  <details>
+    <summary>What margin should I aim for?</summary>
+    <p>There’s no single right number — it depends on your market, your product and how much of your cost base you’ve included. As a starting point for exploring, many home bakers look at three tiers (for example 45%, 65% and 75% margin on full cost) and compare them with what similar products sell for locally. The full system shows all three tiers side by side so you can choose with your eyes open. The tool does the arithmetic; the pricing decision stays yours.</p>
+  </details>
+
+  <details>
+    <summary>What exactly is the full system?</summary>
+    <p>A ready-made spreadsheet (Excel and Google Sheets versions, no macros) with an ingredient library, recipe costing, full-cost calculation including labor, packaging, utilities/equipment, waste and platform fees, three pricing tiers, multi-product management, an order log, profit summary, a unit converter and a printable quote sheet.</p>
+  </details>
+
+  <details>
+    <summary>Do I need to be good at spreadsheets?</summary>
+    <p>No. You type into the highlighted cells — ingredient prices, amounts, your hourly rate — and the formulas do the rest. If you can fill in this free calculator, you can use the full system.</p>
+  </details>
+
+  <details>
+    <summary>Does this handle taxes, cottage food rules or food safety?</summary>
+    <p>No. This is a costing and pricing tool only. It isn’t tax, legal or food-safety advice, and it doesn’t replace your local cottage food regulations or a qualified professional. Always check the rules that apply where you sell.</p>
+  </details>
+</section>
+
+<footer>
+  <p class="small">Home Bakery Pricing &amp; Profit System · A costing tool for home bakers — not tax, legal or food-safety advice.</p>
+  <p class="small" style="margin-top:8px">
+    <a href="../landing/index.html">Full system</a> ·
+    <a href="../landing/privacy.html">Privacy Policy</a> ·
+    <a href="../landing/terms.html">Terms of Service</a>
+  </p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var tbody = document.getElementById('rows');
+  var servingsEl = document.getElementById('servings');
+  var marginEl = document.getElementById('margin');
+
+  // Sample recipe: ingredient costs sum to $4.42 (matches the full-system example).
+  var sample = [
+    {name:'Flour',          used:500, pack:1000, price:1.80},  // $0.90
+    {name:'Sugar',          used:200, pack:1000, price:1.60},  // $0.32
+    {name:'Butter',         used:180, pack:250,  price:2.50},  // $1.80
+    {name:'Eggs (pieces)',  used:3,   pack:12,   price:3.60},  // $0.90
+    {name:'Milk',           used:250, pack:1000, price:1.20},  // $0.30
+    {name:'Vanilla extract',used:5,   pack:100,  price:4.00}   // $0.20
+  ];
+
+  function money(n){
+    if(!isFinite(n)) return '$0.00';
+    return '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function num(el){
+    var v = parseFloat(el.value);
+    return isFinite(v) ? v : 0;
+  }
+
+  function addRow(data){
+    data = data || {name:'', used:'', pack:'', price:''};
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td data-label="Ingredient"><input type="text" class="f-name" placeholder="e.g. Flour"></td>' +
+      '<td data-label="Amount used"><input type="number" class="f-used" min="0" step="any" placeholder="500"></td>' +
+      '<td data-label="Pack size"><input type="number" class="f-pack" min="0" step="any" placeholder="1000"></td>' +
+      '<td data-label="Pack price ($)"><input type="number" class="f-price" min="0" step="any" placeholder="1.80"></td>' +
+      '<td data-label="Cost" class="cost">$0.00</td>' +
+      '<td data-label=""><button type="button" class="remove-btn" aria-label="Remove ingredient">&times;</button></td>';
+    tr.querySelector('.f-name').value  = data.name;
+    tr.querySelector('.f-used').value  = data.used;
+    tr.querySelector('.f-pack').value  = data.pack;
+    tr.querySelector('.f-price').value = data.price;
+    tr.querySelector('.remove-btn').addEventListener('click', function(){
+      tr.parentNode.removeChild(tr);
+      calculate();
+    });
+    var inputs = tr.querySelectorAll('input');
+    for(var i=0;i<inputs.length;i++){
+      inputs[i].addEventListener('input', calculate);
+    }
+    tbody.appendChild(tr);
+  }
+
+  function calculate(){
+    var total = 0;
+    var rows = tbody.querySelectorAll('tr');
+    rows.forEach(function(tr){
+      var used  = num(tr.querySelector('.f-used'));
+      var pack  = num(tr.querySelector('.f-pack'));
+      var price = num(tr.querySelector('.f-price'));
+      var cost  = (pack > 0) ? (used / pack) * price : 0;
+      if(cost < 0) cost = 0;
+      total += cost;
+      tr.querySelector('.cost').textContent = money(cost);
+    });
+
+    var servings = num(servingsEl);
+    if(servings < 1) servings = 1;
+    var margin = num(marginEl);
+    if(margin < 0) margin = 0;
+    if(margin > 95) margin = 95;
+    var suggested = total / (1 - margin / 100);
+
+    document.getElementById('totalCost').textContent       = money(total);
+    document.getElementById('suggestedPrice').textContent  = money(suggested);
+    document.getElementById('costPerServing').textContent  = money(total / servings);
+    document.getElementById('pricePerServing').textContent = money(suggested / servings);
+  }
+
+  sample.forEach(addRow);
+  document.getElementById('addRow').addEventListener('click', function(){ addRow(); calculate(); });
+  servingsEl.addEventListener('input', calculate);
+  marginEl.addEventListener('input', calculate);
+  calculate();
+
+  // Email form: placeholder only — no email service is connected yet.
+  // TODO: 接入邮件服务后删除此占位处理，改用服务商表单 action / 嵌入代码。
+  document.getElementById('emailForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = document.getElementById('formMsg');
+    msg.textContent = 'Thanks for your interest! The email list isn’t connected yet, so nothing was sent or saved. Please check back soon — or bookmark this page and use the calculator in the meantime.';
+    msg.classList.add('show');
+  });
+
+  // Buy button: placeholder until the Creem checkout link exists.
+  // TODO: Creem 链接接入点 — 接入后删除此占位处理。
+  document.getElementById('buyBtn').addEventListener('click', function(e){
+    e.preventDefault();
+    document.getElementById('buyNote').textContent =
+      'Checkout isn’t open yet — the full system launches soon at the $12.99 founding price. Join the email list above and we’ll tell you as soon as it’s live.';
+    document.getElementById('email').scrollIntoView({behavior:'smooth'});
+  });
+})();
+</script>
+</body>
+</html>
