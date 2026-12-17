@@ -11,8 +11,8 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Recipe Cost Calculator for Home Bakers — Home Bakery Pricing &amp; Profit System</title>
-<meta name="description" content="Free single-recipe ingredient cost calculator for home bakers and cottage food sellers. See what your ingredients really cost — and what ingredient-only pricing leaves out.">
+<title>Free Recipe Cost &amp; Hourly Wage Calculator for Home Bakers — EaselBase</title>
+<meta name="description" content="Free single-recipe calculator for home bakers: ingredient cost, your labor, a suggested price, and the hourly wage hidden in the price you were going to charge.">
 <style>
 :root{
   --cream:#fff8f0; --paper:#fffdf9; --ink:#3b2a20; --muted:#7a6558;
@@ -70,6 +70,8 @@ th.cost-h{text-align:right}
 .result .label{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
 .result .value{font-size:1.7rem;font-weight:bold;color:var(--brown);line-height:1.25}
 .result.highlight .value{color:var(--terra-dark)}
+.charge-box{margin-top:22px;background:#fff;border:2px solid var(--gold);border-radius:var(--radius);padding:20px 22px}
+.charge-box .gap{font-size:1.25rem;font-weight:bold;color:var(--terra-dark)}
 .warn{margin-top:22px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--radius);padding:20px 22px}
 .warn strong{color:#8c5a1e}
 .warn ul{margin:8px 0 0 20px}
@@ -127,14 +129,14 @@ footer a{color:var(--brown)}
 
 <div class="hero">
   <span class="tag">Free tool · No sign-up to calculate</span>
-  <h1>What does one recipe really cost you in ingredients?</h1>
-  <p>A free single-recipe calculator for home bakers and cottage food sellers. Enter what you use and what you paid for the pack — get your true ingredient cost and an ingredient-based price in seconds.</p>
+  <h1>What does one recipe really cost — ingredients <em>and</em> your time?</h1>
+  <p>A free single-recipe calculator for home bakers and cottage food sellers. Enter your ingredients and your hours — see your cost, a suggested price, and the hourly wage hidden in the price you were going to charge.</p>
 </div>
 
 <section id="calculator" style="padding-top:10px">
   <div class="card">
     <div class="calc-head">
-      <h2 style="margin:0">Ingredient cost calculator</h2>
+      <h2 style="margin:0">Recipe cost &amp; hourly wage calculator</h2>
       <span class="small">Pre-filled with a sample cake recipe — edit any number.</span>
     </div>
     <p class="small" style="margin-bottom:8px">For each ingredient: how much the recipe uses, how much is in the full pack you bought, and what that pack cost. Use the <strong>same unit</strong> for “amount used” and “pack size” (grams with grams, pieces with pieces, cups with cups).</p>
@@ -164,6 +166,21 @@ footer a{color:var(--brown)}
         <input type="number" id="margin" value="65" min="0" max="95" step="1">
         <p class="small" style="margin-top:6px">Margin = profit as a share of the selling price. 65% means $0.65 of every $1.00 of price is margin <em>before</em> the costs listed below.</p>
       </div>
+      <div>
+        <label for="laborHours">Your time on this recipe (hours)</label>
+        <input type="number" id="laborHours" value="1" min="0" step="0.25">
+        <p class="small" style="margin-top:6px">Count mixing, decorating, cleaning and messaging — not just oven time.</p>
+      </div>
+      <div>
+        <label for="hourlyRate">Your hourly rate ($/hour)</label>
+        <input type="number" id="hourlyRate" value="12" min="0" step="1">
+        <p class="small" style="margin-top:6px">What your time is worth. If this is $0, you are donating your labor.</p>
+      </div>
+      <div>
+        <label for="intendedPrice">What were you going to charge? ($)</label>
+        <input type="number" id="intendedPrice" value="35" min="0" step="1">
+        <p class="small" style="margin-top:6px">Your current or gut-feel price for the whole recipe. We’ll compare it below.</p>
+      </div>
     </div>
 
     <div class="results" aria-live="polite">
@@ -171,12 +188,24 @@ footer a{color:var(--brown)}
         <div class="label">Total ingredient cost</div>
         <div class="value" id="totalCost">$0.00</div>
       </div>
-      <div class="result highlight">
-        <div class="label">Suggested price (ingredients only)</div>
-        <div class="value" id="suggestedPrice">$0.00</div>
+      <div class="result">
+        <div class="label">Your labor cost</div>
+        <div class="value" id="laborCost">$0.00</div>
       </div>
       <div class="result">
-        <div class="label">Ingredient cost per serving</div>
+        <div class="label">Ingredients + labor subtotal</div>
+        <div class="value" id="subtotalCost">$0.00</div>
+      </div>
+      <div class="result highlight">
+        <div class="label">Suggested price (ingredients + labor)</div>
+        <div class="value" id="suggestedPrice">$0.00</div>
+      </div>
+      <div class="result highlight">
+        <div class="label">Your hourly wage at your price*</div>
+        <div class="value" id="hourlyWage">$0.00/hr</div>
+      </div>
+      <div class="result">
+        <div class="label">Ingredients + labor per serving</div>
         <div class="value" id="costPerServing">$0.00</div>
       </div>
       <div class="result">
@@ -185,17 +214,22 @@ footer a{color:var(--brown)}
       </div>
     </div>
 
+    <div class="charge-box" aria-live="polite">
+      <h3>What were you going to charge?</h3>
+      <p class="gap" id="chargeGap"></p>
+      <p class="small" style="margin-top:8px">*Hourly wage = (your price × (1 − target margin) − ingredient cost) ÷ your hours. In plain English: after ingredients, and after reserving your target margin for packaging, utilities, waste, fees and profit, this is what is left to pay you per hour. Compare it with the hourly rate you entered above.</p>
+    </div>
+
     <div class="warn">
-      <strong>Important: this free calculator only counts ingredients.</strong>
+      <strong>Important: this free calculator counts ingredients and your labor for one recipe.</strong>
       <p style="margin-top:6px">It does <strong>not</strong> include:</p>
       <ul>
-        <li>Your time (baking, decorating, cleaning, messaging customers)</li>
         <li>Packaging — boxes, boards, ribbon, labels</li>
         <li>Utilities &amp; equipment wear (oven, mixer, fridge)</li>
         <li>Waste and spoilage</li>
         <li>Platform or payment fees</li>
       </ul>
-      <p style="margin-top:10px">That gap is exactly where home bakers lose money. In the sample recipe above, ingredients are <strong>$4.42</strong> — but once labor, packaging, utilities and waste are added, the true cost of that same cake is <strong>$21.23</strong>. Pricing from ingredients alone would leave most of your real cost unpaid. The full system below calculates the whole picture.</p>
+      <p style="margin-top:10px">That remaining gap is still where home bakers lose money. In the sample recipe above, ingredients (<strong>$4.42</strong>) plus one hour of labor at $12 come to <strong>$16.42</strong> — and once packaging, utilities and waste are added, the true cost of that same cake is <strong>$21.23</strong>. The full system below calculates the whole picture for your whole menu.</p>
     </div>
   </div>
 </section>
@@ -220,7 +254,7 @@ footer a{color:var(--brown)}
 
 <section id="compare">
   <h2 style="text-align:center">Free calculator vs. the full system</h2>
-  <p style="text-align:center;color:var(--muted);max-width:620px;margin:0 auto 24px">The free tool answers one question for one recipe. The full <strong>Home Bakery Pricing &amp; Profit System</strong> is the spreadsheet you run your whole menu from.</p>
+  <p style="text-align:center;color:var(--muted);max-width:620px;margin:0 auto 24px">The free tool costs one recipe (ingredients + your labor) and checks your hourly wage. The full <strong>Home Bakery Pricing &amp; Profit System</strong> is the spreadsheet you run your whole menu from: many recipes, orders, a printable price list and three price tiers.</p>
   <div class="card compare">
     <table>
       <thead>
@@ -229,15 +263,17 @@ footer a{color:var(--brown)}
       <tbody>
         <tr><td>Ingredient cost for one recipe</td><td class="yes">✓ Included</td><td class="yes">✓ Included</td></tr>
         <tr><td>Reusable ingredient library (enter prices once)</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
-        <tr><td>Labor / your time costed in</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Labor / your time costed in</td><td class="yes">✓ Included</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Hourly-wage check on your price</td><td class="yes">✓ Included</td><td class="yes">✓ Included</td></tr>
         <tr><td>Packaging, utilities &amp; equipment</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
         <tr><td>Waste / spoilage allowance</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
         <tr><td>Platform &amp; payment fees</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
         <tr><td>Three price tiers (e.g. 45% / 65% / 75% margin)</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
-        <tr><td>Multiple products / full menu</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Multiple recipes / full menu</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
         <tr><td>Order log &amp; profit summary</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
         <tr><td>Unit converter (g / oz / cups…)</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
         <tr><td>Printable price quote sheet</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
+        <tr><td>Printable price list for your whole menu</td><td class="no">—</td><td class="yes">✓ Included</td></tr>
         <tr><td>Format</td><td>This web page</td><td>Excel file (imports into Google Sheets), no macros</td></tr>
       </tbody>
     </table>
@@ -261,8 +297,8 @@ footer a{color:var(--brown)}
   </details>
 
   <details>
-    <summary>Why is my suggested price so low?</summary>
-    <p>Because it’s based on ingredients only. Your time, packaging, utilities, waste and fees aren’t in it yet — and for most home bakers those add up to more than the ingredients. In our sample cake, ingredients are $4.42 but the full cost is $21.23. Use the free number as a floor, not as your menu price.</p>
+    <summary>Why is my suggested price higher (or lower) than I expected?</summary>
+    <p>Check your hours and hourly rate first — they are usually the biggest line. Then remember packaging, utilities, waste and fees still aren’t in the free subtotal. In our sample cake, ingredients ($4.42) plus one hour at $12 give a $16.42 subtotal, while the full cost is $21.23. Use the free suggested price as a floor, not as your final menu price.</p>
   </details>
 
   <details>
@@ -303,6 +339,9 @@ footer a{color:var(--brown)}
   var tbody = document.getElementById('rows');
   var servingsEl = document.getElementById('servings');
   var marginEl = document.getElementById('margin');
+  var laborHoursEl = document.getElementById('laborHours');
+  var hourlyRateEl = document.getElementById('hourlyRate');
+  var intendedPriceEl = document.getElementById('intendedPrice');
 
   // Sample recipe: ingredient costs sum to $4.42 (matches the full-system example).
   var sample = [
@@ -366,18 +405,41 @@ footer a{color:var(--brown)}
     var margin = num(marginEl);
     if(margin < 0) margin = 0;
     if(margin > 95) margin = 95;
-    var suggested = total / (1 - margin / 100);
+    var laborHours = Math.max(0, num(laborHoursEl));
+    var hourlyRate = Math.max(0, num(hourlyRateEl));
+    var intendedPrice = Math.max(0, num(intendedPriceEl));
+    var laborCost = laborHours * hourlyRate;
+    var subtotal = total + laborCost;
+    var suggested = subtotal / (1 - margin / 100);
+    // Wage left after ingredients and after reserving target margin.
+    // At the suggested price this equals the entered hourly rate exactly.
+    var hourlyWage = (laborHours > 0)
+      ? (intendedPrice * (1 - margin / 100) - total) / laborHours
+      : null;
+    var gap = intendedPrice - suggested;
 
     document.getElementById('totalCost').textContent       = money(total);
+    document.getElementById('laborCost').textContent       = money(laborCost);
+    document.getElementById('subtotalCost').textContent    = money(subtotal);
     document.getElementById('suggestedPrice').textContent  = money(suggested);
-    document.getElementById('costPerServing').textContent  = money(total / servings);
+    document.getElementById('hourlyWage').textContent      =
+      (hourlyWage === null) ? '—' : money(hourlyWage) + '/hr';
+    document.getElementById('costPerServing').textContent  = money(subtotal / servings);
     document.getElementById('pricePerServing').textContent = money(suggested / servings);
+    document.getElementById('chargeGap').textContent =
+      'You were going to charge ' + money(intendedPrice) +
+      '. The ingredients + labor suggested price is ' + money(suggested) +
+      ' — a difference of ' + money(Math.abs(gap)) +
+      (gap < 0 ? ' below it.' : gap > 0 ? ' above it.' : ' (exactly on it).');
   }
 
   sample.forEach(addRow);
   document.getElementById('addRow').addEventListener('click', function(){ addRow(); calculate(); });
   servingsEl.addEventListener('input', calculate);
   marginEl.addEventListener('input', calculate);
+  laborHoursEl.addEventListener('input', calculate);
+  hourlyRateEl.addEventListener('input', calculate);
+  intendedPriceEl.addEventListener('input', calculate);
   calculate();
 
   
